@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineList — My Movie Collection</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+     <!-- LOGIN PAGE -->
+    <div class="login-screen" id="loginScreen">
+      <div class="login-bg-text">CINEMA</div>
+      <div class="login-tape login-tape-top"></div>
+      <div class="login-tape login-tape-bottom"></div>
+
+      <div class="login-left">
+        <div class="login-eyebrow">Welcome to</div>
+        <div class="login-brand">
+          <span class="login-logo-icon">▶</span>
+          <span class="login-logo-text">CineList</span>
+        </div>
+        <p class="login-tagline">Track, rate &amp; organize<br />your personal movie universe.</p>
+        <div class="login-dots">
+          <span class="dot dot-active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="login-right">
+        <div class="login-card" id="loginCard">
+          <div class="login-tab-row">
+            <button class="login-tab active" id="tabLogin" onclick="showTab('login')">Sign In</button>
+            <button class="login-tab" id="tabRegister" onclick="showTab('register')">Sign Up</button>
+          </div>
+
+          <!-- SIGN IN FORM -->
+          <div id="formLogin">
+            <div class="login-field">
+              <label>Username</label>
+              <div class="login-input-wrap">
+                <span class="login-input-icon">◉</span>
+                <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" />
+              </div>
+            </div>
+            <div class="login-field">
+              <label>Password</label>
+              <div class="login-input-wrap">
+                <span class="login-input-icon">◈</span>
+                <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+                <button class="login-toggle-pw" onclick="togglePw('loginPassword', this)" tabindex="-1">👁</button>
+              </div>
+            </div>
+            <div class="login-remember">
+              <label class="checkbox-wrap">
+                <input type="checkbox" id="rememberMe" />
+                <span class="checkmark"></span>
+                Remember me
+              </label>
+            </div>
+            <button class="login-btn" onclick="doLogin()">
+              <span>Sign In</span>
+              <span class="login-btn-arrow">→</span>
+            </button>
+            <p class="login-switch">Don't have an account? <a onclick="showTab('register')">Sign Up</a></p>
+          </div>
+
+          <!-- SIGN UP FORM -->
+          <div id="formRegister" style="display:none">
+            <div class="login-field">
+              <label>Full Name</label>
+              <div class="login-input-wrap">
+                <span class="login-input-icon">◎</span>
+                <input type="text" id="regName" placeholder="Your display name" />
+              </div>
+            </div>
+            <div class="login-field">
+              <label>Username</label>
+              <div class="login-input-wrap">
+                <span class="login-input-icon">◉</span>
+                <input type="text" id="regUsername" placeholder="Choose a username" autocomplete="username" />
+              </div>
+            </div>
+            <div class="login-field">
+              <label>Password</label>
+              <div class="login-input-wrap">
+                <span class="login-input-icon">◈</span>
+                <input type="password" id="regPassword" placeholder="At least 6 characters" autocomplete="new-password" />
+                <button class="login-toggle-pw" onclick="togglePw('regPassword', this)" tabindex="-1">👁</button>
+              </div>
+            </div>
+            <button class="login-btn" onclick="doRegister()">
+              <span>Create Account</span>
+              <span class="login-btn-arrow">→</span>
+            </button>
+            <p class="login-switch">Already have an account? <a onclick="showTab('login')">Sign In</a></p>
+          </div>
+
+          <div class="login-demo">
+            <span class="login-demo-label">Demo credentials:</span>
+            <code>admin</code> / <code>1234</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP WRAPPER (hidden until login) -->
+    <div class="app-wrapper" id="appWrapper" style="display:none">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">▶</span>
+        <span class="logo-text">CineList</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button
+          class="sidebar-item active"
+          id="nav-home"
+          onclick="switchPage('home')"
+        >
+          <span class="sidebar-icon">⌂</span>
+          <span class="sidebar-label">Home</span>
+        </button>
+        <button
+          class="sidebar-item"
+          id="nav-trending"
+          onclick="switchPage('trending')"
+        >
+          <span class="sidebar-icon">↗</span>
+          <span class="sidebar-label">Trending</span>
+        </button>
+        <button
+          class="sidebar-item"
+          id="nav-collection"
+          onclick="switchPage('collection')"
+        >
+          <span class="sidebar-icon">⊟</span>
+          <span class="sidebar-label">My List</span>
+        </button>
+        <button class="sidebar-item" id="nav-add" onclick="openModal()">
+          <span class="sidebar-icon">＋</span>
+          <span class="sidebar-label">Add Film</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-stats">
+          <span id="totalCount">0</span>
+          <small>Films in Collection</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE TOPBAR -->
+    <nav class="topbar">
+      <button class="topbar-menu" onclick="toggleSidebar()">☰</button>
+      <div class="nav-logo">
+        <span class="logo-icon small">▶</span>
+        <span class="logo-text">CineList</span>
+      </div>
+      <button class="btn-add-nav" onclick="openModal()">＋</button>
+    </nav>
+
+    <!-- SIDEBAR OVERLAY mobile -->
+    <div
+      class="sidebar-overlay"
+      id="sidebarOverlay"
+      onclick="toggleSidebar()"
+    ></div>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+      <!-- ===== PAGE: HOME ===== -->
+      <div class="page" id="page-detail">
+        <div class="page-header">
+          <button
+            class="see-all"
+            onclick="switchPage('home')"
+            style="margin-bottom: 20px"
+          >
+            ← Kembali
+          </button>
+          <h1 class="page-title" id="detail-title">Judul Film</h1>
+          <p class="page-sub" id="detail-meta">Genre • Tahun • ⭐ 0/10</p>
+        </div>
+
+        <section class="section-block">
+          <div
+            class="detail-card"
+            style="
+              background: var(--card-bg);
+              padding: 30px;
+              border-radius: 15px;
+              border: 1px solid var(--border-color);
+            "
+          >
+            <h3
+              style="
+                color: var(--red);
+                margin-bottom: 10px;
+                font-family: &quot;Bebas Neue&quot;;
+                letter-spacing: 1px;
+              "
+            >
+              SINOPSIS / NOTES
+            </h3>
+            <p
+              id="detail-notes"
+              style="line-height: 1.6; color: #ccc; font-size: 1.1rem"
+            >
+              Belum ada sinopsis untuk film ini.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="page active" id="page-home">
+        <header class="hero">
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <p class="hero-eyebrow">Your Personal</p>
+            <h1 class="hero-title">Movie<br /><em>Collection</em></h1>
+            <p class="hero-sub">
+              Track, rate, and organize your favorite films.
+            </p>
+            <div class="hero-btns">
+              <button class="btn-hero" onclick="openModal()">
+                <span>＋</span> Add Film
+              </button>
+              <button class="btn-hero-outline" onclick="switchPage('trending')">
+                ↗ Top 10 Trending
+              </button>
+            </div>
+          </div>
+          <div class="hero-tape"></div>
+        </header>
+
+        <!-- TRENDING PREVIEW -->
+        <section class="section-block">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="red">↗</span> Top 10 Trending
+            </h2>
+            <button class="see-all" onclick="switchPage('trending')">
+              See All →
+            </button>
+          </div>
+          <div class="trending-scroll" id="trendingPreview"></div>
+        </section>
+
+        <!-- MY COLLECTION PREVIEW -->
+        <section class="section-block">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="red">⊟</span> My Collection
+            </h2>
+            <button class="see-all" onclick="switchPage('collection')">
+              See All →
+            </button>
+          </div>
+          <div class="controls">
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search films..."
+                oninput="renderMovies()"
+              />
+            </div>
+            <div class="filter-wrap">
+              <select id="genreFilter" onchange="renderMovies()">
+                <option value="">All Genres</option>
+                <option>Action</option>
+                <option>Comedy</option>
+                <option>Drama</option>
+                <option>Horror</option>
+                <option>Romance</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+                <option>Animation</option>
+                <option>Documentary</option>
+                <option>Fantasy</option>
+              </select>
+              <select id="ratingFilter" onchange="renderMovies()">
+                <option value="0">All Ratings</option>
+                <option value="9">9+ ⭐ Masterpiece</option>
+                <option value="8">8+ ⭐ Great</option>
+                <option value="7">7+ ⭐ Good</option>
+                <option value="5">5+ ⭐ Average+</option>
+              </select>
+              <select id="sortFilter" onchange="renderMovies()">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="rating">Highest Rating</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="movie-grid" id="movieGrid"></div>
+          <div class="empty-state" id="emptyState" style="display: none">
+            <div class="empty-icon">🎬</div>
+            <h2>No films yet.</h2>
+            <p>Start building your collection.</p>
+            <button class="btn-hero" onclick="openModal()">
+              + Add Your First Film
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== PAGE: TRENDING ===== -->
+      <div class="page" id="page-trending">
+        <div class="page-header">
+          <h1 class="page-title"><span class="red">↗</span> Top 10 Trending</h1>
+          <p class="page-sub">Most acclaimed films of all time</p>
+        </div>
+        <div class="trending-full" id="trendingFull"></div>
+      </div>
+
+      <!-- ===== PAGE: MY LIST ===== -->
+      <div class="page" id="page-collection">
+        <div class="page-header">
+          <h1 class="page-title"><span class="red">⊟</span> My Collection</h1>
+          <p class="page-sub" id="collectionSubtitle">0 films saved</p>
+        </div>
+        <div class="controls">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="searchInput2"
+              placeholder="Search films..."
+              oninput="renderMovies2()"
+            />
+          </div>
+          <div class="filter-wrap">
+            <select id="ratingFilter2" onchange="renderMovies2()">
+              <option value="0">All Ratings</option>
+              <option value="9">9+ ⭐ Masterpiece</option>
+              <option value="8">8+ ⭐ Great</option>
+              <option value="7">7+ ⭐ Good</option>
+              <option value="5">5+ ⭐ Average+</option>
+            </select>
+            <select id="sortFilter2" onchange="renderMovies2()">
+              <option value="rating">Highest Rating</option>
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="movie-grid" id="movieGrid2"></div>
+        <div class="empty-state" id="emptyState2" style="display: none">
+          <div class="empty-icon">🎬</div>
+          <h2>No films match.</h2>
+          <p>Try changing filters or add a new film.</p>
+          <button class="btn-hero" onclick="openModal()">+ Add Film</button>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <p>CineList — IWP Project 2 · Built with HTML, CSS & JavaScript</p>
+      </footer>
+    </div>
+
+    <!-- MODAL -->
+    <div
+      class="modal-overlay"
+      id="modalOverlay"
+      onclick="closeModalOutside(event)"
+    >
+      <div class="modal" id="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h2 class="modal-title" id="modalTitle">Add Film</h2>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="inputTitle" placeholder="e.g. Interstellar" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Genre</label>
+            <select id="inputGenre">
+              <option value="">Select Genre</option>
+              <option>Action</option>
+              <option>Comedy</option>
+              <option>Drama</option>
+              <option>Horror</option>
+              <option>Romance</option>
+              <option>Sci-Fi</option>
+              <option>Thriller</option>
+              <option>Animation</option>
+              <option>Documentary</option>
+              <option>Fantasy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input
+              type="number"
+              id="inputYear"
+              placeholder="2024"
+              min="1900"
+              max="2099"
+            />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Rating <span id="ratingDisplay">5/10</span></label>
+          <input
+            type="range"
+            id="inputRating"
+            min="1"
+            max="10"
+            value="5"
+            oninput="updateRatingDisplay(this.value)"
+          />
+          <div class="rating-ticks">
+            <span>1</span><span>5</span><span>10</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes <span class="optional">(optional)</span></label>
+          <textarea
+            id="inputNotes"
+            placeholder="What did you think?"
+          ></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-save" onclick="saveMovie()">Save Film</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- DELETE CONFIRM -->
+    <div class="confirm-overlay" id="confirmOverlay">
+      <div class="confirm-box">
+        <div class="confirm-icon">🗑️</div>
+        <h3>Delete Film?</h3>
+        <p>This action cannot be undone.</p>
+        <div class="confirm-actions">
+          <button onclick="cancelDelete()">Cancel</button>
+          <button class="btn-delete-confirm" onclick="confirmDelete()">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
